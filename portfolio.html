@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>김태동 | 포트폴리오</title>
+  <meta name="description" content="김태동의 이력서에 적은 일을 어떻게 했는지 정리했습니다.">
+  <link rel="canonical" href="https://rlaxoehd4234.github.io/portfolio.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://rlaxoehd4234.github.io/portfolio.html">
+  <meta property="og:title" content="김태동 | 포트폴리오">
+  <meta property="og:description" content="이력서에 적은 일을 어떻게 했는지 정리했습니다.">
+  <meta property="og:image" content="https://rlaxoehd4234.github.io/image/profile.jpg">
+  <link rel="icon" type="image/jpeg" href="image/profile.jpg">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="portfolio.css">
+</head>
+<body class="detail">
+<header class="wrap top">
+  <div>
+    <h1>김태동</h1>
+    <p>포트폴리오</p>
+  </div>
+  <div class="contact">
+    <div><a href="index.html">이력서 보기</a></div>
+    <div>Email: <a href="mailto:rlaxoehd4234@naver.com">rlaxoehd4234@naver.com</a></div>
+    <div>GitHub: <a href="https://github.com/rlaxoehd4234">github.com/rlaxoehd4234</a></div>
+  </div>
+</header>
+<main class="wrap">
+<div class="intro">
+  <p>이력서에 한 줄로 적은 일을 어떻게 했는지 정리했습니다. 순서는 이력서와 같습니다.<span class="web"> 궁금한 줄을 누르면 내용이 펼쳐집니다.</span></p>
+  <nav aria-label="바로 가기"><a href="#gasan">(주)가산</a><a href="#autotc">AutoTC</a><a href="#community">SKALA 9반 커뮤니티</a><a href="#chulgunhaza">출근하자!</a><a href="#etc">그 밖의 프로젝트</a></nav>
+  <button type="button" id="all" hidden>모두 펼치기</button>
+</div>
+<section id="gasan"><h2>(주)가산</h2>
+<p class="meta"><b>2025.07 ~ 2026.07 (11개월), 백엔드 개발자</b><br>지방세운영지원단에 파견되어 지방세 가상계좌 시스템을 맡았고, 지자체 단속 시스템 2종을 개발하고 운영했습니다.</p>
+<p class="stack">Java, Spring, Oracle, Python, Delphi, SOAP</p>
+<details class="item" id="account"><summary>가상계좌 조회 응답 400~500ms에서 50~60ms로 단축</summary>
+<div class="body">
+<p>계좌 발급이 몰리는 시간에 조회가 400~500ms까지 늦어졌습니다. 이 계좌를 받아 가는 세무행정과 세외수입 업무도 같이 밀렸습니다. 돈이 오가는 데이터라서 트랜잭션 정확성은 그대로 두고 응답 속도만 줄이는 것을 기준으로 잡았습니다.</p>
+<p>먼저 실행계획을 확인했고, 대량 조회에서 디스크 I/O가 병목인 것을 찾았습니다.</p>
+<ul>
+<li>은행코드를 기준으로 리스트 파티셔닝을 적용했습니다.</li>
+<li>복합 인덱스를 다시 설계했습니다.</li>
+<li>대용량 조회에는 Parallel Query 힌트를 추가했습니다.</li>
+</ul>
+<table><tr><th></th><th>개선 전</th><th>개선 후 (2026.03 기준)</th></tr><tr><td>조회 응답</td><td>400~500ms</td><td><b>50~60ms</b></td></tr></table>
+</div></details>
+<details class="item" id="lock"><summary>발급이 몰릴 때의 잠금 경합 해소</summary>
+<div class="body">
+<p>발급 요청이 동시에 들어오면 여러 요청이 같은 계좌를 잡으려고 하면서 서로 기다렸습니다. <code>FOR UPDATE SKIP LOCKED</code>를 적용해, 다른 요청이 이미 잡은 계좌는 건너뛰고 다음 계좌를 잡게 했습니다.</p>
+<pre>SELECT account_no
+  FROM virtual_account
+ WHERE bank_code = :bank
+   AND status = 'READY'
+   FOR UPDATE SKIP LOCKED</pre>
+<p class="note">동작을 설명하려고 새로 쓴 예시입니다. 실제 테이블과 쿼리는 다릅니다.</p>
+</div></details>
+<details class="item" id="pool"><summary>운영 중단 없이 새 계좌 풀 반영</summary>
+<div class="body">
+<p>기존 은행 외에 새 금융기관 두 곳의 계좌 풀을 추가하는 일이었습니다. 운영 중인 시스템이라 멈출 수 없었습니다. 기획자와 요구사항을 먼저 맞춘 뒤, 업무 시간이 끝난 다음에 나눠서 반영했습니다. 반영하는 동안 운영이 중단된 적은 없었습니다.</p>
+</div></details>
+<details class="item" id="image"><summary>단속 이미지 전송 장애 민원 월 15건에서 0건으로 감소</summary>
+<div class="body">
+<p>증거로 쓰는 단속 사진이 전송에 실패해 누락되는 일이 있었습니다. 장애도 민원이 들어온 뒤에야 알 수 있었습니다.</p>
+<p>실패한 전송 건만 모아 비교해 보니 5,000×5,000px 이상 원본에서 메모리 할당 오류가 나고 있었습니다.</p>
+<ul>
+<li>비율을 유지하면서 최대 1,800×1,300px로 줄였습니다. 번호판을 읽을 수 있는 해상도를 기준으로 정한 크기입니다.</li>
+<li>줄인 이미지는 바이트 단위로 나눠서 전송했습니다.</li>
+</ul>
+<p>장애 민원은 <b>월 15건에서 0건</b>이 됐고, 전송 성공률은 100%입니다. 이미지 처리 메모리는 60% 줄었습니다.</p>
+</div></details>
+<details class="item" id="legacy"><summary>누락 파일 검색 프로그램과 기존 시스템 연동</summary>
+<div class="body">
+<ul>
+<li>누락된 파일을 찾는 프로그램을 만들었습니다. 건당 5~10분 걸리던 확인이 15초 이내로 줄었고, 86개 지자체에 적용했습니다.</li>
+<li>Python으로 만든 동영상 캡처 모듈을 Delphi로 된 메인 시스템에 연동했습니다.</li>
+<li>SOAP 기반 전자결재 연동 모듈을 개발했습니다.</li>
+</ul>
+</div></details>
+<details class="item" id="ev"><summary>차량 정보 조회 자동화를 제안해 하루 업무 약 2시간 단축</summary>
+<div class="body">
+<p>전기차 충전구역 단속 업무에서 차량 정보를 매일 손으로 조회하고 있었습니다. 이 작업을 자동화하자고 먼저 제안해서 만들었고, 하루 업무가 약 2시간 줄었습니다.</p>
+<p>차량 조회 API의 오류 사례도 분석해 보정 로직을 넣었습니다. 단속 데이터 정확도는 95% 이상입니다.</p>
+</div></details>
+</section>
+<section id="autotc"><h2>AutoTC</h2>
+<p class="meta"><b>2026.11 ~ 2026.12, 5인 팀 (SKALA 최종 프로젝트)</b><br>코드 변경점을 기준으로 테스트 시나리오와 테스트 케이스를 자동으로 만들어 주는 서비스입니다. 저는 클라우드 인프라와 LLM 생성 결과의 검증, 저장을 맡았습니다. 호출 그래프 분석, 생성 에이전트, 화면은 다른 팀원이 맡았습니다.</p>
+<p class="stack">Python, FastAPI, LangGraph, PostgreSQL, Neo4j, AWS EKS, ECR, RDS, EFS, GitHub Actions, Argo CD, LangSmith</p>
+<figure class="arch"><div class="scroll"><svg viewBox="-1 -1 802 452" role="img" aria-label="AutoTC 구성도. 사용자 요청이 Ingress를 거쳐 화면과 API 서버로 가고, API 서버가 분석 서버와 AI Agent에 작업을 맡긴다. 결과는 RDS에 저장한다."><defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker></defs><rect class="g" x="104" y="84" width="696" height="270" rx="9"/><text class="gl" x="116" y="105">AWS EKS</text><g class="b ext"><rect x="240" y="0" width="370" height="52" rx="7"/><text class="t" x="425.0" y="22.5">GitHub, Jira</text><text class="s" x="425.0" y="40.5">로그인, 소스 clone, 이슈 검색</text></g><g class="b ext"><rect x="0" y="170" width="84" height="60" rx="7"/><text class="t" x="42.0" y="196.5">사용자</text><text class="s" x="42.0" y="214.5">개발자, QA</text></g><g class="b "><rect x="120" y="170" width="84" height="60" rx="7"/><text class="t" x="162.0" y="196.5">Ingress</text><text class="s" x="162.0" y="214.5">/, /api</text></g><g class="b "><rect x="240" y="112" width="104" height="56" rx="7"/><text class="t" x="292.0" y="136.5">웹 화면</text><text class="s" x="292.0" y="154.5">Vue 3</text></g><g class="b "><rect x="240" y="232" width="140" height="84" rx="7"/><text class="t" x="310.0" y="262.0">API 서버</text><text class="s" x="310.0" y="280.0">Spring Boot</text><text class="s" x="310.0" y="298.0">인증, 상태, 보고서</text></g><g class="b "><rect x="440" y="112" width="170" height="56" rx="7"/><text class="t" x="525.0" y="136.5">분석 서버</text><text class="s" x="525.0" y="154.5">변경점, 호출 그래프</text></g><g class="b "><rect x="660" y="112" width="124" height="56" rx="7"/><text class="t" x="722.0" y="136.5">Neo4j</text><text class="s" x="722.0" y="154.5">호출 그래프</text></g><g class="b mine"><rect x="440" y="186" width="170" height="28" rx="7"/><text class="t" x="525.0" y="205.0">EFS (분석 결과 파일)</text></g><g class="b"><rect x="440" y="232" width="170" height="106" rx="7"/><text class="t" x="525" y="256">AI Agent</text><text class="s" x="525" y="275">시나리오, 데이터 생성</text></g><g class="b mine"><rect x="452" y="288" width="146" height="40" rx="7"/><text class="t" x="525.0" y="313.0">규칙 검사, 결과 저장</text></g><g class="b mine"><rect x="240" y="392" width="370" height="56" rx="7"/><text class="t" x="425.0" y="416.5">RDS PostgreSQL</text><text class="s" x="425.0" y="434.5">판정, 시나리오, 테스트 데이터</text></g><g class="b ext"><rect x="660" y="392" width="124" height="56" rx="7"/><text class="t" x="722.0" y="416.5">LLM API</text><text class="s" x="722.0" y="434.5">Gemma 4 31B</text></g><path class="a" d="M84 200 L120 200" marker-end="url(#ah1)"/><path class="a" d="M204 200 L222 200 L222 140 L240 140" marker-end="url(#ah1)"/><path class="a" d="M204 200 L222 200 L222 274 L240 274" marker-end="url(#ah1)"/><path class="a" d="M362 232 L362 52" marker-end="url(#ah1)"/><path class="a" d="M525 112 L525 52" marker-end="url(#ah1)"/><path class="a" d="M380 250 L410 250 L410 140 L440 140" marker-end="url(#ah1)"/><path class="a" d="M380 284 L440 284" marker-end="url(#ah1)"/><path class="a" d="M610 140 L660 140" marker-end="url(#ah1)"/><path class="a" d="M525 168 L525 186" marker-end="url(#ah1)"/><path class="a" d="M525 214 L525 232" marker-end="url(#ah1)"/><path class="a" d="M310 316 L310 392" marker-end="url(#ah1)"/><path class="a" d="M525 338 L525 392" marker-end="url(#ah1)"/><path class="a" d="M610 262 L722 262 L722 392" marker-end="url(#ah1)"/></svg></div><figcaption>AutoTC 전체 구성입니다. 진한 칸과 EKS 배포 환경을 맡았습니다.</figcaption></figure>
+<details class="item" id="verify"><summary>LLM이 만든 테스트 데이터를 규칙으로 검사, 227건 중 223건 통과</summary>
+<div class="body">
+<p>LLM이 만든 테스트 데이터에는 DB에 넣을 수 없는 값이 섞여 있었습니다. 그래서 저장하기 전에 LLM을 쓰지 않고 규칙 코드로 검사했습니다.</p>
+<table><tr><th>검사</th><th>내용</th></tr>
+<tr><td>DB 제약 7종</td><td>NOT NULL, 타입, 길이, CHECK, UNIQUE, FK, PK 중복</td></tr>
+<tr><td>Gherkin 문법</td><td>규칙으로 먼저 거르고 Cucumber 공식 파서로 마지막 확인</td></tr></table>
+<p>규칙으로 판단할 수 없는 제약은 '확인 불가'로 따로 분류했습니다. 분석 서버가 모르는 값을 확실한 값처럼 넘겨서 맞는 데이터까지 거절되는 문제가 있었고, 모르는 값은 모른다고 표시하도록 분석 서버도 고쳤습니다.</p>
+<p>두 검사 모듈에 테스트 127개를 작성했고 커버리지는 100%입니다. 최종 테스트에서 제약 통과율은 98.2%(227건 중 223건)였습니다. 목표였던 100%에는 4건이 부족했습니다.</p>
+</div></details>
+<details class="item" id="retry"><summary>위반한 케이스만 최대 2회 재생성하고 한 트랜잭션으로 저장</summary>
+<div class="body">
+<div class="flow"><ol><li><b>LLM 생성</b><span>테스트 시나리오, 데이터</span></li><li class=mine><b>규칙 검사</b><span>DB 제약 7종, 문법</span></li><li class=mine><b>통과, 재생성, 실패</b><span>고칠 수 없으면 바로 실패</span></li><li class=mine><b>결과 저장</b><span>분석 1건을 한 트랜잭션으로</span></li></ol><p>진한 칸이 맡은 부분입니다.</p></div>
+<p>검사에 걸리면 위반한 케이스만 다시 만듭니다. 재생성은 최대 2번이라, 처음 걸린 위반 하나만 알려 주면 두 번 안에 다 고치기 어렵습니다. 그래서 위반 항목을 한 번에 모아 LLM에 전달했습니다. 다시 만들어도 고칠 수 없는 위반은 바로 실패로 처리했습니다.</p>
+<p>결과는 분석 1건을 한 트랜잭션으로 저장합니다. 저장까지 끝나야 완료로 표시하고, 맞지 않는 값이 있으면 아무것도 저장하지 않습니다. 일부만 저장된 분석이 남지 않게 하려고 이렇게 만들었습니다.</p>
+</div></details>
+<details class="item" id="llm"><summary>LLM 모델 4종 연결, 호출 한도에 맞춰 동시 요청 조정</summary>
+<div class="body">
+<p>Claude Haiku, Gemma 4 31B, Gemini 3.5 Flash-Lite, GPT-5.4 mini를 바꿔 가며 연결했습니다. 프롬프트와 응답은 LangSmith로 추적했습니다.</p>
+<p>분당 100회 호출 한도가 있는 환경에서 동시 요청이 4개일 때 429 오류로 분석이 실패했습니다. 동시 요청 수를 2개로 낮췄습니다.</p>
+</div></details>
+<details class="item" id="deploy"><summary>GitHub Actions, ECR, EKS로 배포 환경 구성</summary>
+<div class="body">
+<div class="flow"><ol><li class=mine><b>main 병합</b><span>로컬에서 먼저 확인한 코드</span></li><li class=mine><b>GitHub Actions</b><span>AWS 키 없이 OIDC 인증</span></li><li class=mine><b>Amazon ECR</b><span>이미지에 커밋 SHA 라벨</span></li><li class=mine><b>AWS EKS</b><span>kubectl로 반영, 서버 4개와 Neo4j</span></li></ol></div>
+<ul>
+<li>화면과 API만 외부에 열고 분석 서버와 AI 서버는 내부 전용으로 뒀습니다.</li>
+<li>RDS 계정과 EFS 폴더 권한은 서버별로 나눴습니다.</li>
+<li>저장소에 AWS 키를 두지 않으려고 GitHub Actions 인증은 OIDC로 했습니다.</li>
+</ul>
+</div></details>
+<details class="item" id="tracing"><summary>앱 코드 수정 없이 서버 4개에 트레이싱 적용</summary>
+<div class="body">
+<div class="flow"><ol><li class=mine><b>서버 4개</b><span>OpenTelemetry 에이전트를 배포 설정으로 연결</span></li><li class=mine><b>Alloy</b><span>로그와 트레이스 수집</span></li><li class=mine><b>Prometheus, Loki, Tempo</b><span>지표, 로그, 트레이스 저장</span></li><li class=mine><b>Grafana</b><span>한곳에서 조회</span></li></ol><p>로컬 k3s에 구성한 모니터링입니다.</p></div>
+<p>배포 설정에서 트레이싱을 붙여서 서버 4개의 앱 코드는 수정하지 않았습니다.</p>
+<p>지표는 Prometheus, 로그는 Loki, 트레이스는 Tempo에 모으고 Grafana에서 함께 볼 수 있게 했습니다. k6 부하 테스트에서는 요청 6,695건이 성공했습니다.</p>
+</div></details>
+<details class="item" id="bluegreen"><summary>로컬 k3s 블루그린 배포, 전환 약 3분, 롤백 88초</summary>
+<div class="body">
+<div class="flow"><ol><li class=mine><b>Jenkins</b><span>PR 병합 뒤 테스트, 이미지 빌드</span></li><li class=mine><b>GHCR</b><span>이미지 저장</span></li><li class=mine><b>Argo CD</b><span>배포 저장소의 변경을 반영</span></li><li class=mine><b>Argo Rollouts</b><span>새 버전을 확인한 뒤 전환</span></li></ol></div>
+<p>클라우드에 올리기 전에 로컬 k3s에 Jenkins, Argo CD, Argo Rollouts로 배포 과정을 먼저 만들었습니다. 아래 시간은 PC 한 대에서 잰 로컬 기준입니다.</p>
+<table><tr><th>항목</th><th>측정값</th></tr><tr><td>PR 병합부터 새 버전 전환까지</td><td>약 3분</td></tr><tr><td>이전 버전으로 롤백</td><td>88초</td></tr></table>
+<p>여러 서비스를 동시에 빌드할 때만 나는 장애가 2건 있었습니다.</p>
+<ul>
+<li>두 서비스가 배포 저장소에 동시에 push하면 늦은 쪽이 실패했습니다. 재시도할 때 커밋 작성자 정보가 없는 것이 원인이라 빌드 안에서 설정하도록 바꿨습니다.</li>
+<li>빌드들이 docker 로그인 파일 하나를 같이 쓰다가, 한쪽이 로그아웃하면 다른 쪽의 이미지 push가 거절됐습니다. 빌드마다 로그인 파일을 따로 두었습니다.</li>
+</ul>
+<p>고친 뒤 빌드 4개를 동시에 돌려 모두 성공하는 것을 확인했습니다.</p>
+</div></details>
+<details class="item" id="docs"><summary>팀원을 위한 배포 안내서와 실패 보고서 10건</summary>
+<div class="body">
+<p>쿠버네티스를 처음 쓰는 팀원도 직접 배포할 수 있도록 안내서를 썼습니다. 접속 주소, 배포와 롤백 절차, 자주 겪는 문제, 용어 설명을 넣었습니다.</p>
+<p>환경을 만들면서 겪은 실패 10건은 증상, 원인, 조치, 재발 방지 순서로 남겼습니다.</p>
+</div></details>
+</section>
+<section id="community"><h2>SKALA 9반 커뮤니티</h2>
+<p class="meta"><b>2026.10 ~</b><br>반 동기들이 수업일마다 쓴 채팅, 위키, 실습 서비스입니다. 요구사항 정리부터 설계, 배포, 운영까지 맡았습니다.</p>
+<p class="stack">Java 21, Spring Boot, JPA, Kafka, Redis, MySQL, k3d, Helm, Argo CD, GitHub Actions, Claude API</p>
+<figure class="arch"><div class="scroll"><svg viewBox="-1 -1 802 436" role="img" aria-label="9반 커뮤니티 구성도. Cloudflare 고정 터널로 들어온 요청을 Traefik이 웹 화면과 서버 4개로 나눈다. 서버는 Kafka, Redis, MySQL을 쓰고 실습 서버는 Claude API를 호출한다."><defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker></defs><rect class="g" x="208" y="0" width="592" height="350" rx="9"/><text class="gl" x="220" y="21">k3d 클러스터 (Helm, Argo CD)</text><g class="b ext"><rect x="0" y="156" width="72" height="58" rx="7"/><text class="t" x="36.0" y="190.0">방문자</text></g><g class="b ext"><rect x="92" y="156" width="96" height="58" rx="7"/><text class="t" x="140.0" y="181.5">Cloudflare</text><text class="s" x="140.0" y="199.5">고정 터널</text></g><g class="b "><rect x="224" y="156" width="78" height="58" rx="7"/><text class="t" x="263.0" y="181.5">Traefik</text><text class="s" x="263.0" y="199.5">Ingress</text></g><g class="b "><rect x="336" y="36" width="170" height="50" rx="7"/><text class="t" x="421.0" y="57.5">web</text><text class="s" x="421.0" y="75.5">Next.js, nginx</text></g><g class="b "><rect x="336" y="98" width="170" height="50" rx="7"/><text class="t" x="421.0" y="119.5">auth-server</text><text class="s" x="421.0" y="137.5">가입, 로그인, 알림</text></g><g class="b "><rect x="336" y="160" width="170" height="50" rx="7"/><text class="t" x="421.0" y="181.5">chatting-server</text><text class="s" x="421.0" y="199.5">채팅, 3D 교실</text></g><g class="b "><rect x="336" y="222" width="170" height="50" rx="7"/><text class="t" x="421.0" y="243.5">wiki-server</text><text class="s" x="421.0" y="261.5">문서, 이력, 충돌 확인</text></g><g class="b "><rect x="336" y="284" width="170" height="50" rx="7"/><text class="t" x="421.0" y="305.5">lab-server</text><text class="s" x="421.0" y="323.5">실습 AI 피드백</text></g><rect class="g" x="556" y="88" width="230" height="194" rx="9"/><g class="b "><rect x="568" y="98" width="206" height="50" rx="7"/><text class="t" x="671.0" y="119.5">Kafka</text><text class="s" x="671.0" y="137.5">인증, 채팅: 메시지와 알림</text></g><g class="b "><rect x="568" y="160" width="206" height="50" rx="7"/><text class="t" x="671.0" y="181.5">Redis</text><text class="s" x="671.0" y="199.5">인증, 채팅: 토큰, 접속 상태</text></g><g class="b "><rect x="568" y="222" width="206" height="50" rx="7"/><text class="t" x="671.0" y="243.5">MySQL</text><text class="s" x="671.0" y="261.5">인증, 채팅, 위키 DB 분리</text></g><g class="b ext"><rect x="336" y="382" width="170" height="50" rx="7"/><text class="t" x="421.0" y="403.5">Claude API</text><text class="s" x="421.0" y="421.5">Haiku 분류, Sonnet 답변</text></g><path class="a" d="M72 185 L92 185" marker-end="url(#ah2)"/><path class="a" d="M188 185 L224 185" marker-end="url(#ah2)"/><path class="a" d="M302 185 L319 185 L319 61 L336 61" marker-end="url(#ah2)"/><path class="a" d="M302 185 L319 185 L319 123 L336 123" marker-end="url(#ah2)"/><path class="a" d="M302 185 L319 185 L319 247 L336 247" marker-end="url(#ah2)"/><path class="a" d="M302 185 L319 185 L319 309 L336 309" marker-end="url(#ah2)"/><path class="a" d="M302 185 L336 185" marker-end="url(#ah2)"/><path class="a" d="M506 123 L556 123" marker-end="url(#ah2)"/><path class="a" d="M506 185 L556 185" marker-end="url(#ah2)"/><path class="a" d="M506 247 L556 247" marker-end="url(#ah2)"/><path class="a" d="M421 334 L421 382" marker-end="url(#ah2)"/></svg></div><figcaption>9반 커뮤니티 구성입니다. 채팅, 위키, 실습에 쓰는 서버만 그렸습니다.</figcaption></figure>
+<div class="shots"><figure><img src="image/community-lab.png" width="336" height="210" alt="왼쪽에 실습 설명과 YAML 편집기, 오른쪽에 3D 클러스터가 있는 쿠버네티스 실습 화면"><figcaption>쿠버네티스 실습 화면</figcaption></figure><figure><img src="image/community-room.png" width="336" height="209" alt="조별 책상이 놓인 3D 교실 채팅 화면"><figcaption>3D 교실 채팅 화면</figcaption></figure></div>
+<details class="item" id="ops"><summary>5일간 요청 7만 1천여 건, 서버 오류 0건, 평균 응답 21ms</summary>
+<div class="body">
+<p>2026년 10월 22일부터 26일까지 직접 만든 모니터링으로 잰 값입니다. 반 하나가 쓰는 규모이고 수업일에는 하루 24명이 방문했습니다.</p>
+<table><tr><th>항목</th><th>값</th></tr>
+<tr><td>5xx 오류</td><td>0건</td></tr><tr><td>평균 응답</td><td>21ms</td></tr><tr><td>동시 사용자 최고</td><td>19명</td></tr><tr><td>파드 재시작</td><td>0회</td></tr><tr><td>부하 시험 (20명 동시)</td><td>p95 27ms</td></tr></table>
+<p>인증, 채팅, 위키, 실습 서버 4개로 나누고 메시지는 Kafka로 보냅니다. 같은 채팅방의 메시지 순서가 바뀌지 않도록 방 번호를 Kafka 키로 썼습니다.</p>
+<div class="flow"><ol><li class=mine><b>메시지 전송</b><span>받으면 바로 응답</span></li><li class=mine><b>Kafka</b><span>방 번호를 키로 순서 유지</span></li><li class=mine><b>MySQL 저장</b><span>실패하면 2번 더 시도하고 따로 보관</span></li><li class=mine><b>전달</b><span>방을 보고 있으면 웹소켓, 아니면 알림</span></li></ol><p>채팅 메시지가 전달되는 순서입니다.</p></div>
+<p>운영 중에 임시 터널이 삭제되어 서비스가 중단된 적이 있습니다. 그 뒤 도메인을 사고 고정 터널로 바꿨습니다.</p>
+</div></details>
+<details class="item" id="tutor"><summary>Claude API로 만든 실습 피드백 조교</summary>
+<div class="body">
+<p>쿠버네티스 실습에 피드백을 주는 기능입니다. Claude Haiku가 요청을 먼저 분류하고, 통과한 요청에만 Sonnet이 답합니다.</p>
+<p>AI의 답이 그대로 나가지 않도록 가드레일을 5겹 두었습니다. 직접 우회를 시도하는 레드팀 시험을 2라운드 했고, 우회된 경우는 0건이었습니다.</p>
+</div></details>
+<details class="item" id="deadlock"><summary>위키 동시 수정 교착 18건을 0건으로 해결</summary>
+<div class="body">
+<p>여러 명이 같은 문서를 동시에 수정하면 교착이 생겼습니다. MySQL 기본 격리 수준인 REPEATABLE READ를 READ COMMITTED로 바꾼 뒤 같은 상황에서 18건이던 교착이 0건이 됐습니다.</p>
+<p>동시에 수정하면 나중에 저장한 사람이 앞사람의 수정을 덮어쓸 수도 있습니다. 그래서 수정을 시작한 버전과 현재 버전이 다르면 409로 충돌을 알려 주게 했습니다.</p>
+</div></details>
+<details class="item" id="apm"><summary>직접 만든 모니터링으로 4xx 27%의 원인 확인</summary>
+<div class="body">
+<p>서비스마다 에이전트가 2초 간격으로 지표를 모으고, 분 단위 합계를 Redis에 9일 동안 보관하게 만들었습니다. 처음에는 모니터링 화면이 보내는 요청까지 집계되어 호출 수가 부풀려졌습니다. 이 요청은 집계에서 제외했습니다.</p>
+<p>4xx 비율이 27%로 높게 나와 원인을 찾아보니, 로그인이 풀린 탭이 30초마다 요청을 계속 보내고 있었습니다. 웹에서 요청을 멈추도록 수정했습니다.</p>
+</div></details>
+<details class="item" id="cicd"><summary>자동 시험 317개를 통과해야 배포되는 CI/CD</summary>
+<div class="body">
+<div class="flow"><ol><li class=mine><b>PR 병합</b><span>main 브랜치</span></li><li class=mine><b>GitHub Actions</b><span>자동 시험, Helm 검사, 이미지 취약점 검사</span></li><li class=mine><b>GHCR</b><span>바뀐 서비스만 이미지 저장</span></li><li class=mine><b>Argo CD</b><span>새 태그로 롤링 업데이트</span></li></ol></div>
+<p>PR을 병합하면 자동 시험 317개를 먼저 실행하고, 통과한 경우에만 이미지를 만들어 Argo CD로 배포합니다. 병합부터 배포까지 약 3분 걸립니다.</p>
+<p>부하 시험을 하면서 위키와 채팅 서버의 메모리 사용량이 한도의 90%, 87%까지 올라가는 것을 보고 한도를 조정했습니다.</p>
+</div></details>
+<details class="item" id="simulator"><summary>실습 환경을 브라우저 시뮬레이터로 만든 이유</summary>
+<div class="body">
+<p>PC 한 대에서 서버 4개와 실제 k3s 실습 클러스터를 같이 돌리기에는 메모리가 부족했습니다. 그래서 YAML을 읽어 컨트롤 플레인의 동작을 흉내 내는 시뮬레이터를 브라우저에서 돌리기로 했습니다. 미션 11개는 자동으로 채점합니다.</p>
+<p>시뮬레이터의 동작은 시나리오 44개, 확인 항목 452개로 검증했습니다.</p>
+</div></details>
+</section>
+<section id="chulgunhaza"><h2>출근하자!</h2>
+<p class="meta"><b>1차 2025.01 ~ 02 (2인), 2차 2026.08 ~ 09 (단독), 백엔드</b><br>게시판, 알림, 채팅이 있는 그룹웨어입니다. 1차에서 만든 서비스를 2차 때 혼자 다시 고쳤습니다. <a href="https://github.com/chulgunhaza">GitHub</a></p>
+<p class="stack">Java 17, Spring Boot 3, Spring Security, MySQL, Redis, RabbitMQ, Kubernetes(kubeadm)</p>
+<figure class="arch"><div class="scroll"><svg viewBox="-1 -1 802 318" role="img" aria-label="출근하자 구성도. 브라우저가 근태, 사용자, 채팅 서버를 호출하고 세 서버가 MySQL, RabbitMQ, Redis를 쓴다."><defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker></defs><rect class="g" x="130" y="0" width="670" height="316" rx="9"/><text class="gl" x="142" y="21">Kubernetes (kubeadm)</text><g class="b ext"><rect x="0" y="136" width="100" height="60" rx="7"/><text class="t" x="50.0" y="162.5">브라우저</text><text class="s" x="50.0" y="180.5">React, JWT 쿠키</text></g><g class="b "><rect x="176" y="36" width="250" height="60" rx="7"/><text class="t" x="301.0" y="62.5">attendance-server</text><text class="s" x="301.0" y="80.5">출퇴근 기록, 근태 통계</text></g><g class="b "><rect x="176" y="136" width="250" height="60" rx="7"/><text class="t" x="301.0" y="162.5">user-server</text><text class="s" x="301.0" y="180.5">사원, 연차, 게시판, JWT 발급</text></g><g class="b "><rect x="176" y="236" width="250" height="60" rx="7"/><text class="t" x="301.0" y="262.5">chatting-server</text><text class="s" x="301.0" y="280.5">채팅방, 메시지, 읽음 처리</text></g><rect class="g" x="530" y="24" width="256" height="284" rx="9"/><g class="b "><rect x="544" y="36" width="228" height="60" rx="7"/><text class="t" x="658.0" y="62.5">RabbitMQ</text><text class="s" x="658.0" y="80.5">알림, 채팅 저장, 실패는 DLQ</text></g><g class="b "><rect x="544" y="136" width="228" height="60" rx="7"/><text class="t" x="658.0" y="162.5">MySQL</text><text class="s" x="658.0" y="180.5">서비스별 스키마 3개</text></g><g class="b "><rect x="544" y="236" width="228" height="60" rx="7"/><text class="t" x="658.0" y="262.5">Redis</text><text class="s" x="658.0" y="280.5">refresh 토큰, 채팅 Pub/Sub</text></g><path class="a" d="M100 166 L176 166" marker-end="url(#ah3)"/><path class="a" d="M100 166 L152 166 L152 66 L176 66" marker-end="url(#ah3)"/><path class="a" d="M100 166 L152 166 L152 266 L176 266" marker-end="url(#ah3)"/><path class="a" d="M240 136 L240 96" marker-end="url(#ah3)"/><path class="a" d="M240 236 L240 196" marker-end="url(#ah3)"/><text class="l" x="250" y="121">근태 통계 API</text><text class="l" x="250" y="221">사원 정보 API</text><path class="a" d="M426 66 L530 66" marker-end="url(#ah3)"/><path class="a" d="M426 166 L530 166" marker-end="url(#ah3)"/><path class="a" d="M426 266 L530 266" marker-end="url(#ah3)"/></svg></div><figcaption>2차에서 세션 기반 서버 하나를 3개로 나눈 뒤의 구성입니다.</figcaption></figure>
+<details class="item" id="session"><summary>로그인 직후 동시 요청 실패, 누적 350건 실패 0건으로 확인</summary>
+<div class="body">
+<p>로그인하고 대시보드에 들어가면 API 여러 개가 한꺼번에 호출되는데, 그중 일부가 <code>Session was invalidated</code> 오류로 실패했습니다. curl로 요청 5개를 동시에 보내면 4~5개가 실패했습니다.</p>
+<p>처음에는 세션 저장소의 경합을 의심했습니다. 저장소를 걷어 내도 똑같이 실패해서 이 가설은 버렸습니다. 요청마다 세션 ID를 찍어 보니 매번 새로 발급되고 있었습니다. 직접 만든 필터가 요청마다 인증 정보를 다시 만들었고, Spring Security는 이것을 새 로그인으로 판단해 세션 ID를 바꾸고 있었습니다.</p>
+<p>로그인에 성공했을 때 인증 정보를 한 번만 저장하도록 고쳤습니다. 동시 요청 5개, 10개, 20개를 10번씩 보내 누적 350건에서 실패가 0건인 것을 확인했습니다. <a href="https://github.com/chulgunhaza/chulgunhaza-backend/blob/main/docs/troubleshooting-concurrent-session-race.md">조사 기록</a></p>
+</div></details>
+<details class="item" id="jwt"><summary>JWT 전환과 서비스 분리, 테스트 83건</summary>
+<div class="body">
+<p>세션 인증을 JWT로 바꾸고 서버를 사용자, 근태, 채팅 3개로 나눴습니다. 서비스끼리는 상대 객체를 직접 참조하지 않고 ID만 갖게 했습니다. 알림과 채팅 저장은 RabbitMQ로 처리하고, 3번 재시도해도 실패한 메시지는 DLQ에 남깁니다. <a href="https://github.com/chulgunhaza/chulgunhaza-backend/blob/main/docs/jwt-authentication.md">인증 설계</a>, <a href="https://github.com/chulgunhaza/chulgunhaza-backend/blob/main/docs/multi-module-structure.md">모듈 구조</a></p>
+<p>단위 테스트 83건을 추가했습니다. 연차를 동시에 신청해도 남은 일수를 넘지 않는지, 채팅방 목록 조회의 쿼리 수가 늘어나지 않는지도 테스트로 확인합니다. PR마다 CI에서 실제 MySQL, Redis, RabbitMQ 컨테이너를 띄워 테스트합니다. <a href="https://github.com/chulgunhaza/chulgunhaza-backend/blob/main/user-server/src/test/java/com/example/chulgunhazabackend/service/impl/AnnualLeaveServiceImplConcurrencyTest.java">연차 동시 신청 테스트</a></p>
+</div></details>
+<details class="item" id="tag"><summary>배포 후에도 화면이 바뀌지 않던 문제 해결</summary>
+<div class="body">
+<p>프론트엔드를 고쳐서 배포했는데 화면이 그대로였습니다. <code>kubectl rollout status</code>는 매번 성공으로 나왔습니다. 빌드 캐시를 의심해 <code>--no-cache</code>를 붙여 봤지만 결과는 같았습니다.</p>
+<p>파드 안에 들어가 파일을 직접 열어 보고 원인을 찾았습니다. 이미지 4개가 모두 백엔드 저장소의 커밋 번호를 태그로 쓰고 있어서, 프론트엔드만 바뀌면 태그가 그대로였습니다. 쿠버네티스는 바뀐 것이 없다고 보고 새로 배포하지 않았습니다.</p>
+<p>태그를 빌드 시각으로 바꿨고, 배포가 됐는지는 파드 안의 파일로 확인하고 있습니다.</p>
+</div></details>
+</section>
+<section id="etc"><h2>그 밖의 프로젝트</h2>
+<p class="meta"><b>2023.03 ~ 2026.10</b><br>AI 실습은 SKALA 과정에서 혼자 진행했고, UMBRELLA는 4인 팀 프로젝트입니다.</p>
+<p class="stack">Python, HuggingFace, MLflow, scikit-learn / Java 11, Spring Boot, JPA, MySQL, AWS</p>
+<details class="item" id="lora"><summary>LoRA 파인튜닝, 평가 20문항 중 19문항에서 점수 향상</summary>
+<div class="body">
+<p>사내 규정 질의응답을 주제로 Qwen2.5-1.5B를 학습 데이터 582건으로 튜닝했습니다. LoRA rank를 2, 4, 8, 16, 32로 바꿔 가며 비교해 16을 골랐습니다.</p>
+<table><tr><th></th><th>원래 모델</th><th>튜닝 후</th></tr><tr><td>종합 점수 (평가 20문항)</td><td>0.086</td><td><b>0.378</b></td></tr></table>
+<p>20문항 중 19문항에서 점수가 올랐습니다. 다만 점수 자체는 아직 낮고, 답변 중간에 중국어나 영어가 섞이는 문제도 남았습니다. 작은 환경에서 돌려 볼 수 있는 <a href="https://github.com/rlaxoehd4234/LoRA-example">축소판 코드</a>를 공개해 두었습니다.</p>
+</div></details>
+<details class="item" id="mlops"><summary>MLflow 모델 서빙과 예측 모델 실습</summary>
+<div class="body">
+<ul>
+<li>MLflow에서 새 모델(v3)을 승격했는데 API는 이전 모델(v2)의 값을 응답했습니다. API가 모델을 캐시하고 있어서, 승격할 때 캐시를 비우도록 고쳤습니다.</li>
+<li>은행 이탈 예측에서는 학습 AUC가 1.0으로 나와 과적합을 의심했습니다. 시드를 10번 바꿔 평균으로 비교했고, 모델 3종의 차이가 유의하지 않다고 판단했습니다.</li>
+<li>소득 예측은 3만 2,537건으로 정확도 0.819를 얻었습니다. 모두 같은 값으로 찍었을 때의 정확도는 0.759입니다.</li>
+</ul>
+</div></details>
+<details class="item" id="umbrella"><summary>UMBRELLA, 첫 AWS 배포와 N+1 해결</summary>
+<div class="body">
+<figure class="arch"><div class="scroll"><svg viewBox="-1 -1 802 142" role="img" aria-label="UMBRELLA 배포 구성도. 사용자 요청이 HTTPS로 ELB에 들어와 EC2의 Spring Boot로 가고, RDS MySQL과 S3를 쓴다."><defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker></defs><g class="b ext"><rect x="0" y="40" width="90" height="60" rx="7"/><text class="t" x="45.0" y="75.0">사용자</text></g><g class="b "><rect x="140" y="40" width="180" height="60" rx="7"/><text class="t" x="230.0" y="66.5">ELB</text><text class="s" x="230.0" y="84.5">HTTPS, Route 53, ACM</text></g><g class="b "><rect x="370" y="40" width="180" height="60" rx="7"/><text class="t" x="460.0" y="66.5">EC2</text><text class="s" x="460.0" y="84.5">Spring Boot, Security</text></g><g class="b "><rect x="620" y="0" width="180" height="58" rx="7"/><text class="t" x="710.0" y="25.5">RDS</text><text class="s" x="710.0" y="43.5">MySQL</text></g><g class="b "><rect x="620" y="82" width="180" height="58" rx="7"/><text class="t" x="710.0" y="107.5">S3</text><text class="s" x="710.0" y="125.5">파일 저장</text></g><path class="a" d="M90 70 L140 70" marker-end="url(#ah4)"/><path class="a" d="M320 70 L370 70" marker-end="url(#ah4)"/><path class="a" d="M550 70 L585 70 L585 29 L620 29" marker-end="url(#ah4)"/><path class="a" d="M550 70 L585 70 L585 111 L620 111" marker-end="url(#ah4)"/></svg></div><figcaption>UMBRELLA 배포 구성입니다. 지금은 백엔드 서버를 내렸습니다.</figcaption></figure>
+
+<p>개발자 협업 서비스에서 워크스페이스와 게시판을 맡았습니다. 목록 조회에서 생긴 N+1 문제를 fetch join으로 해결했습니다.</p>
+<p>AWS에는 이때 처음 배포했습니다. EC2, RDS, ELB를 쓰고 HTTPS를 적용했습니다. 배포한 뒤에 RDS 접근 권한을 좁히지 않은 것을 알게 됐고, 이후로는 접근 권한 확인을 배포 작업에 포함하고 있습니다.</p>
+</div></details>
+</section>
+</main>
+<footer>김태동 · rlaxoehd4234@naver.com</footer>
+<script>
+(function () {
+  var items = [].slice.call(document.querySelectorAll('details.item')), all = document.getElementById('all');
+  function label() { all.textContent = items.every(function (d) { return d.open; }) ? '모두 접기' : '모두 펼치기'; }
+  function show() {
+    var t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (t && t.tagName === 'DETAILS') { t.open = true; t.scrollIntoView(); }
+  }
+  all.hidden = false;
+  all.addEventListener('click', function () {
+    var open = !items.every(function (d) { return d.open; });
+    items.forEach(function (d) { d.open = open; });
+  });
+  items.forEach(function (d) { d.addEventListener('toggle', label); });
+  window.addEventListener('hashchange', show);
+  window.addEventListener('beforeprint', function () { items.forEach(function (d) { d.open = true; }); });
+  show();
+  label();
+})();
+</script>
+</body>
+</html>
